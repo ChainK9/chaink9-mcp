@@ -293,8 +293,8 @@ machine and signs with your wallet: [`index.js`](index.js), about 140 lines.
 
 Three more ChainK9 tools are open source:
 
-- [bsc-honeypot-benchmark](https://github.com/ChainK9/bsc-honeypot-benchmark): 47 test tokens for
-  BNB Smart Chain, 37 of them with a hidden trick, for testing any token scanner. They are the
+- [bsc-honeypot-benchmark](https://github.com/ChainK9/bsc-honeypot-benchmark): 51 test tokens for
+  BNB Smart Chain, 41 of them with a hidden trick, for testing any token scanner. They are the
   set ChainK9's own checks are tested against.
 - [bsc-block-time](https://github.com/ChainK9/bsc-block-time): turns BNB Smart Chain block numbers
   into dates across every block-speed change, and finds contracts that still count time in blocks.
