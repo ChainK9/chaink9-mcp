@@ -211,7 +211,10 @@ one-time approval, which is the only thing that uses the BNB.
 | `CHAINK9_MAX_USD_PER_CALL` | `0.05` | Any single payment above this is refused. |
 | `CHAINK9_MAX_USD_PER_DAY` | `1` | Stops paying once this much was spent today (UTC). |
 
-The key never leaves your machine, and the wallet only signs payments on the network you chose.
+The key never leaves your machine, and the wallet only signs payments on the network you chose,
+to ChainK9's own wallet (`0x4724711c9d43084f9FBAe24d83a1bB4F21C5ec07`): a payment request naming any
+other address is refused. A limit that isn't a plain number (`1,5` instead of `1.5`) stops all
+payments, with a message saying which variable to fix, rather than switching the limit off.
 The daily total is kept in `~/.chaink9-mcp/spend.json`.
 
 ## Hosted server, no install

@@ -14,6 +14,7 @@ import { decodePaymentResponseHeader, wrapFetchWithPaymentFromConfig } from "@x4
 import { ExactEvmScheme } from "@x402/evm";
 import { privateKeyToAccount } from "viem/accounts";
 import { parseUnits } from "viem";
+import { isToolPath, onlyChainK9, usdLimit, withinDaily } from "./payment.js";
 
 const VERSION = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
 const API = "https://api.chaink9.com";
@@ -34,8 +35,10 @@ if (!PAY) {
   console.error(`[chaink9] CHAINK9_PAY_NETWORK must be one of: ${Object.keys(NETWORKS).join(", ")}`);
   process.exit(1);
 }
-const MAX_PER_CALL = Number(process.env.CHAINK9_MAX_USD_PER_CALL || 0.05);
-const MAX_PER_DAY = Number(process.env.CHAINK9_MAX_USD_PER_DAY || 1);
+// A limit that doesn't parse (a typo like "1,5") is NaN, and every paid call is then refused with
+// a message naming the variable, rather than the limit silently not applying.
+const MAX_PER_CALL = usdLimit(process.env.CHAINK9_MAX_USD_PER_CALL, 0.05);
+const MAX_PER_DAY = usdLimit(process.env.CHAINK9_MAX_USD_PER_DAY, 1);
 const DIR = join(homedir(), ".chaink9-mcp");
 const LEDGER = join(DIR, "spend.json");
 const log = (...a) => console.error("[chaink9]", ...a); // stdout carries the MCP protocol
@@ -51,6 +54,10 @@ async function loadCatalog() {
   for (const [path, ops] of Object.entries(spec.paths ?? {})) {
     const op = ops.post;
     if (!op) continue;
+    if (!isToolPath(path)) {
+      log(`skipped catalog path ${JSON.stringify(path)}: not a plain tool path`);
+      continue;
+    }
     const price = Number(op["x-payment-info"]?.price?.amount ?? NaN);
     const name = path.slice(1).replace(/[^a-zA-Z0-9_-]/g, "_");
     catalog.set(name, {
@@ -73,12 +80,13 @@ function payer() {
   if (payFetch) return payFetch;
   const key = process.env.CHAINK9_PRIVATE_KEY;
   if (!key) return null;
-  // The x402 client signs payments on PAY's network only and refuses any single one above the cap,
-  // whatever a server asks for. x402 clients pay only in tokens they know by default; BSC's USDT
+  // The x402 client signs payments on PAY's network only, to ChainK9's own wallet only, and refuses
+  // any single one above the cap, whatever a server asks for. x402 clients pay only in tokens they know by default; BSC's USDT
   // isn't one, so it's opted in with the same cap in its 18 decimals.
   const account = privateKeyToAccount(key);
   payFetch = wrapFetchWithPaymentFromConfig(fetch, {
     schemes: [{ network: PAY.id, client: PAY.rpcUrl ? new ExactEvmScheme(account, { 56: { rpcUrl: PAY.rpcUrl } }) : new ExactEvmScheme(account) }],
+    policies: [onlyChainK9],
     spendControls: {
       maxAmountPerPayment: `$${MAX_PER_CALL}`,
       ...(PAY.usdt && { allowedAssets: [{ network: PAY.id, asset: PAY.usdt, maxAmountPerPayment: parseUnits(String(MAX_PER_CALL), 18).toString() }] }),
@@ -112,8 +120,11 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
   if (!entry) return fail(`Unknown tool ${req.params.name}.`);
   const pay = payer();
   if (!pay) return fail(`No wallet configured. Set CHAINK9_PRIVATE_KEY to the private key of a dedicated wallet holding ${PAY.wallet}; see https://api.chaink9.com.`);
+  for (const [name, value] of [["CHAINK9_MAX_USD_PER_CALL", MAX_PER_CALL], ["CHAINK9_MAX_USD_PER_DAY", MAX_PER_DAY]]) {
+    if (Number.isNaN(value)) return fail(`${name} is set to "${process.env[name]}", which isn't a positive number of dollars (use a dot, e.g. 1.5). Nothing is paid until it is fixed.`);
+  }
   if (!(entry.price <= MAX_PER_CALL)) return fail(`${req.params.name} costs $${entry.price}, above CHAINK9_MAX_USD_PER_CALL ($${MAX_PER_CALL}).`);
-  if (spentToday() + entry.price > MAX_PER_DAY) return fail(`Daily limit reached: $${spentToday()} of CHAINK9_MAX_USD_PER_DAY ($${MAX_PER_DAY}) spent today.`);
+  if (!withinDaily(spentToday(), entry.price, MAX_PER_DAY)) return fail(`Daily limit reached: $${spentToday()} of CHAINK9_MAX_USD_PER_DAY ($${MAX_PER_DAY}) spent today.`);
 
   let res;
   try {
@@ -121,6 +132,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json", "user-agent": `chaink9-mcp/${VERSION}` },
       body: JSON.stringify(req.params.arguments ?? {}),
+      redirect: "error", // a paid call is answered by api.chaink9.com itself, never somewhere it points to
       signal: AbortSignal.timeout(120_000), // a full scan takes 10-40 s
     });
   } catch (e) {

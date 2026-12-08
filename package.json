@@ -1,6 +1,6 @@
 {
   "name": "chaink9-mcp",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "MCP server for ChainK9: token risk checks on BNB Smart Chain, Ethereum, Base and Arc. It buys and sells the token on a private fork of the chain to catch honeypots, hidden taxes and owner traps. Paid per call with x402 in USDC on Base or USDT on BNB Smart Chain.",
   "mcpName": "com.chaink9/chaink9",
   "type": "module",
@@ -9,6 +9,7 @@
   },
   "files": [
     "index.js",
+    "payment.js",
     "README.md",
     "LICENSE",
     "manifest.json"
@@ -43,6 +44,6 @@
     "url": "git+https://github.com/ChainK9/chaink9-mcp.git"
   },
   "scripts": {
-    "test": "node test/example.mjs && node test/smoke.mjs"
+    "test": "node test/payment.mjs && node test/example.mjs && node test/smoke.mjs"
   }
 }

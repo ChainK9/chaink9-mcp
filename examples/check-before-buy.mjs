@@ -19,6 +19,8 @@ import { ExactEvmScheme } from "@x402/evm";
 import { privateKeyToAccount } from "viem/accounts";
 
 const API = "https://api.chaink9.com";
+// ChainK9's receiving wallet. A payment request naming any other is refused.
+const PAY_TO = "0x4724711c9d43084f9FBAe24d83a1bB4F21C5ec07";
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
 const CHAINS = ["bsc", "eth", "base", "arc"];
 
@@ -27,9 +29,11 @@ export function payer({ apiKey = process.env.CHAINK9_API_KEY, privateKey = proce
   if (apiKey) return (url, init = {}) => fetch(url, { ...init, headers: { ...init.headers, authorization: `Bearer ${apiKey}` } });
   if (privateKey) {
     const account = privateKeyToAccount(privateKey);
-    // Signs USDC payments on Base only, and none above $0.01: scan-lite costs $0.005.
+    // Signs USDC payments on Base only, to ChainK9's wallet only, and none above $0.01: scan-lite
+    // costs $0.005.
     return wrapFetchWithPaymentFromConfig(fetch, {
       schemes: [{ network: "eip155:8453", client: new ExactEvmScheme(account) }],
+      policies: [(_version, accepts) => accepts.filter((a) => a.payTo?.toLowerCase() === PAY_TO.toLowerCase())],
       spendControls: { maxAmountPerPayment: "$0.01" },
     });
   }
