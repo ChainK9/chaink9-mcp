@@ -22,7 +22,7 @@
     {
       "registryType": "npm",
       "identifier": "chaink9-mcp",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "transport": {
         "type": "stdio"
       },
