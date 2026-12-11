@@ -3,6 +3,8 @@ name: ci
 on:
   push:
   pull_request:
+  schedule:
+    - cron: "29 4 * * 1" # Mondays: the smoke test against the live API, between releases
 
 jobs:
   test:
