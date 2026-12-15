@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://chaink9.com"><img src="https://raw.githubusercontent.com/ChainK9/chaink9-mcp/main/assets/banner.png" width="100%" alt="ChainK9: token risk checks that really trade the token, on BNB Chain, Ethereum, Base and Arc"></a>
+  <a href="https://chaink9.com"><img src="https://raw.githubusercontent.com/ChainK9/chaink9-mcp/main/assets/banner.png" width="100%" alt="ChainK9: token risk checks that really trade the token, on BNB Chain, Ethereum, Base, Arc and Solana (beta)"></a>
 </p>
 
 <p align="center">
@@ -12,7 +12,8 @@
 
 ChainK9 checks whether a token is a trap before you buy it. It looks for honeypots that can be
 bought but not sold, hidden or changing taxes, owners who can pause, blacklist, mint or take
-tokens, and liquidity that one wallet can pull. It covers BNB Smart Chain, Ethereum, Base and Arc.
+tokens, and liquidity that one wallet can pull. It covers BNB Smart Chain, Ethereum, Base and Arc,
+and Solana in beta.
 
 Most token scanners read flags from someone else's API. ChainK9 does what a buyer would: it forks
 the chain, buys the token through its real market (PancakeSwap or Uniswap V2, V3 or V4, hooks
@@ -131,11 +132,16 @@ install:
 curl "https://api.chaink9.com/verdict?token=0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82&chain=bsc"
 ```
 
+Solana tokens (beta) are checked the same way with their mint and `chain=sol`: a fresh check,
+bought and sold on a private copy of Solana, free for up to 20 tokens a day. Solana has no paid
+tools yet, so from an MCP client use the hosted server's free `verdict` tool
+([below](#hosted-server-no-install)).
+
 ## Tools
 
 The tool list is read live from [api.chaink9.com](https://api.chaink9.com/openapi.json), so new
 tools appear without updating this package. Every tool takes `chain`: `bsc` (the default), `eth`,
-`base` or `arc`.
+`base` or `arc`. These paid tools are EVM-only; Solana is in the free verdict.
 
 Check a token:
 
@@ -221,7 +227,8 @@ The daily total is kept in `~/.chaink9-mcp/spend.json`.
 
 `https://api.chaink9.com/mcp` serves the same tools over streamable HTTP, for MCP 2025 and
 2026-07-28 clients alike. It adds a free `verdict` tool: the stored verdict for a token and the
-names of the checks that flagged it.
+names of the checks that flagged it. It also checks Solana tokens (beta): pass the mint with
+`chain` set to `sol`.
 
 Paid tools on the hosted server take the payment inside the MCP call, so they need an x402-aware
 client such as [`@x402/mcp`](https://www.npmjs.com/package/@x402/mcp)'s `createx402MCPClient`.

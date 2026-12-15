@@ -1,7 +1,7 @@
 {
   "name": "chaink9-mcp",
-  "version": "0.2.4",
-  "description": "MCP server for ChainK9: token risk checks on BNB Smart Chain, Ethereum, Base and Arc. It buys and sells the token on a private fork of the chain to catch honeypots, hidden taxes and owner traps. Paid per call with x402 in USDC on Base or USDT on BNB Smart Chain.",
+  "version": "0.2.5",
+  "description": "MCP server for ChainK9: token risk checks on BNB Smart Chain, Ethereum, Base and Arc. It buys and sells the token on a private fork of the chain to catch honeypots, hidden taxes and owner traps. Paid per call with x402 in USDC on Base or USDT on BNB Smart Chain. Solana tokens (beta): free verdict on the hosted server.",
   "mcpName": "com.chaink9/chaink9",
   "type": "module",
   "bin": {
@@ -27,6 +27,7 @@
     "bsc",
     "ethereum",
     "base",
+    "solana",
     "uniswap",
     "pancakeswap",
     "ai-agents"
