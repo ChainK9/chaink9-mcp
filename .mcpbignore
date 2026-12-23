@@ -3,5 +3,5 @@
 server.json
 .gitignore
 .mcpbignore
-test/
-assets/
+/test/
+/assets/
